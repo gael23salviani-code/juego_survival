@@ -1,0 +1,418 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #2e7d32;
+    font-family: 'Courier New', Courier, monospace; /* Fuente más estilo RPG */
+    touch-action: none;
+    user-select: none;
+}
+
+#gameCanvas {
+    display: block;
+}
+
+/* --- Contenedores Base --- */
+#ui {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* --- Status Panel (Top Left) --- */
+#status-panel {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    display: flex;
+    align-items: center;
+    background: #c29d6d; /* Color pergamino */
+    border: 3px solid #5d4037;
+    padding: 8px;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+    pointer-events: auto;
+}
+
+#player-portrait {
+    width: 60px;
+    height: 60px;
+    background: #8d6e63;
+    border: 3px solid #3e2723;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    margin-right: 10px;
+}
+
+#status-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.status-name {
+    font-size: 14px;
+    font-weight: bold;
+    color: #3e2723;
+    margin-bottom: 2px;
+}
+
+.status-bar-container {
+    width: 160px;
+    height: 14px;
+    background: #3e2723;
+    border: 2px solid #2e1d13;
+    position: relative;
+    overflow: hidden;
+}
+
+.status-bar-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.3s ease-in-out;
+}
+
+.hp .status-bar-fill { background: #e53935; }
+.hunger .status-bar-fill { background: #fdd835; }
+.thirst .status-bar-fill { background: #29b6f6; }
+
+.status-bar-container span {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    color: white;
+    font-weight: bold;
+    line-height: 14px;
+    text-shadow: 1px 1px 0 #000;
+}
+
+/* --- Hotbar (Top Center) --- */
+#hotbar-container {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+#hotbar {
+    display: flex;
+    background: #c29d6d;
+    border: 3px solid #5d4037;
+    padding: 5px;
+    gap: 5px;
+    pointer-events: auto;
+}
+
+.hotbar-slot {
+    width: 40px;
+    height: 40px;
+    background: rgba(0,0,0,0.2);
+    border: 2px solid #5d4037;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+}
+
+#time-display {
+    background: #5d4037;
+    color: #ffeb3b;
+    padding: 3px 15px;
+    border-radius: 0 0 10px 10px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+/* --- Botones Flotantes --- */
+#ui-buttons {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+#inventory-btn, #settings-btn {
+    width: 45px;
+    height: 45px;
+    background: #c29d6d;
+    border: 3px solid #5d4037;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+}
+
+/* --- Ventana de Inventario --- */
+#inventory-screen {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 100;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#inventory-window {
+    background: #d7ccc8; /* Beige claro */
+    border: 5px solid #5d4037;
+    display: flex;
+    box-shadow: 10px 10px 0 rgba(0,0,0,0.4);
+    min-width: 600px;
+}
+
+/* Sección Personaje (Izquierda) */
+#char-section {
+    width: 200px;
+    background: #bcaaa4;
+    border-right: 4px solid #5d4037;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#char-section h3 {
+    margin: 0 0 15px 0;
+    color: #3e2723;
+    font-size: 18px;
+}
+
+#character-preview-large {
+    width: 100px;
+    height: 120px;
+    background: rgba(0,0,0,0.1);
+    border: 3px solid #5d4037;
+    margin-bottom: 15px;
+}
+
+.equip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.equip-slot {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.3);
+    border: 2px solid #5d4037;
+}
+
+.char-stats-summary {
+    width: 100%;
+    font-size: 14px;
+    color: #3e2723;
+}
+
+.char-stats-summary p { margin: 5px 0; }
+
+/* Sección Inventario (Derecha) */
+#inv-section {
+    flex: 1;
+    padding: 15px;
+}
+
+.inventory-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.tab {
+    padding: 8px 15px;
+    background: #a1887f;
+    border: 3px solid #5d4037;
+    color: #3e2723;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #c29d6d;
+    border-bottom-color: #c29d6d;
+    margin-bottom: -3px;
+    z-index: 1;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    background: rgba(0,0,0,0.1);
+    padding: 10px;
+    border: 3px solid #5d4037;
+    min-height: 200px;
+}
+
+.inv-item {
+    aspect-ratio: 1;
+    background: #e7d8c9;
+    border: 2px solid #8d6e63;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    position: relative;
+}
+
+.inv-item.selected {
+    border-color: #ff9800;
+    background: #fff3e0;
+}
+
+.inv-item span {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #3e2723;
+}
+
+#item-details {
+    margin-top: 15px;
+    background: #c29d6d;
+    padding: 10px;
+    border: 2px solid #5d4037;
+}
+
+#item-details h4 { margin: 0 0 5px 0; color: #3e2723; }
+#item-details p { margin: 0 0 10px 0; font-size: 12px; color: #5d4037; }
+
+#use-button {
+    background: #5d4037;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Fabricación */
+.craft-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #bcaaa4;
+    padding: 8px;
+    border: 2px solid #5d4037;
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.craft-item button {
+    background: #4caf50;
+    color: white;
+    border: 2px solid #2e7d32;
+    padding: 3px 8px;
+    cursor: pointer;
+}
+
+.close-btn {
+    margin-top: 15px;
+    background: #e53935;
+    color: white;
+    border: 3px solid #b71c1c;
+    padding: 10px 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Ajustes */
+#settings-screen {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #c29d6d;
+    border: 5px solid #5d4037;
+    padding: 20px;
+    z-index: 101;
+    pointer-events: auto;
+    color: #3e2723;
+}
+
+.hidden { display: none !important; }
+
+/* Controles Móviles */
+#mobile-controls {
+    position: fixed;
+    bottom: 20px;
+    width: 100%;
+    display: none;
+    justify-content: space-between;
+    padding: 0 30px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+#joystick-container {
+    width: 100px;
+    height: 100px;
+    pointer-events: auto;
+}
+
+#joystick-base {
+    width: 100%;
+    height: 100%;
+    background: rgba(93, 64, 55, 0.4);
+    border: 4px solid #5d4037;
+    border-radius: 50%;
+}
+
+#joystick-stick {
+    width: 50px;
+    height: 50px;
+    background: #c29d6d;
+    border: 3px solid #5d4037;
+    border-radius: 50%;
+}
+
+#action-button {
+    width: 80px;
+    height: 80px;
+    background: #c29d6d;
+    border: 4px solid #5d4037;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: #3e2723;
+    pointer-events: auto;
+}
+
+@media (max-width: 900px) {
+    #inventory-window {
+        min-width: 90vw;
+        flex-direction: column;
+    }
+    #char-section {
+        width: 100%;
+        border-right: none;
+        border-bottom: 4px solid #5d4037;
+    }
+    .inventory-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    #status-panel { transform: scale(0.8); left: 5px; top: 5px; }
+    #hotbar-container { transform: translateX(-50%) scale(0.8); }
+}

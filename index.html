@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Supervivencia Multijugador</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div id="ui">
+        <!-- Status Panel (Top-Left) -->
+        <div id="status-panel">
+            <div id="player-portrait">
+                <div id="portrait-inner">👤</div>
+            </div>
+            <div id="status-bars">
+                <div class="status-name">JUGADOR <span id="player-level">LV.1</span></div>
+                <div class="status-bar-container hp">
+                    <div id="health-bar" class="status-bar-fill"></div>
+                    <span id="health-text">100 / 100</span>
+                </div>
+                <div class="status-bar-container hunger">
+                    <div id="hunger-bar" class="status-bar-fill"></div>
+                    <span id="hunger-text">100 / 100</span>
+                </div>
+                <div class="status-bar-container thirst">
+                    <div id="thirst-bar" class="status-bar-fill"></div>
+                    <span id="thirst-text">100 / 100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hotbar (Top-Center) -->
+        <div id="hotbar-container">
+            <div id="hotbar">
+                <div class="hotbar-slot" data-index="0"></div>
+                <div class="hotbar-slot" data-index="1"></div>
+                <div class="hotbar-slot" data-index="2"></div>
+                <div class="hotbar-slot" data-index="3"></div>
+                <div class="hotbar-slot" data-index="4"></div>
+                <div class="hotbar-slot" data-index="5"></div>
+                <div class="hotbar-slot" data-index="6"></div>
+                <div class="hotbar-slot" data-index="7"></div>
+            </div>
+            <div id="time-display">☀️ Día - 12:00</div>
+        </div>
+
+        <div id="ui-buttons">
+            <div id="inventory-btn" onclick="toggleInventory()">🎒</div>
+            <div id="settings-btn" onclick="toggleSettings()">⚙️</div>
+        </div>
+        
+        <!-- Inventory Window (Central) -->
+        <div id="inventory-screen" class="hidden">
+            <div id="inventory-window">
+                <div id="char-section">
+                    <h3>PERSONAJE</h3>
+                    <div id="character-preview-large"></div>
+                    <div class="equip-grid">
+                        <div class="equip-slot" title="Cabeza"></div>
+                        <div class="equip-slot" title="Pecho"></div>
+                        <div class="equip-slot" title="Piernas"></div>
+                        <div class="equip-slot" title="Pies"></div>
+                    </div>
+                    <div class="char-stats-summary">
+                        <p>⚔️ Daño: 10</p>
+                        <p>🛡️ Defensa: 5</p>
+                        <p>🌡️ Temp: <span id="char-temp">37</span>°C</p>
+                    </div>
+                </div>
+
+                <div id="inv-section">
+                    <div class="inventory-tabs">
+                        <div class="tab active" onclick="switchTab('objects')">OBJETOS</div>
+                        <div class="tab" onclick="switchTab('crafting')">FABRICACIÓN</div>
+                    </div>
+
+                    <div id="objects-tab" class="tab-content">
+                        <div class="inventory-grid" id="inventory-grid">
+                            <!-- Items here -->
+                        </div>
+                        <div id="item-details" class="hidden">
+                            <h4 id="detail-name"></h4>
+                            <p id="detail-desc"></p>
+                            <button id="use-button" onclick="useSelectedItem()">USAR</button>
+                        </div>
+                    </div>
+
+                    <div id="crafting-tab" class="tab-content hidden">
+                        <div class="crafting-list">
+                            <div class="craft-item">
+                                <span>🔥 Fogata (5 Madera, 2 Piedra)</span>
+                                <button onclick="craft('campfire')">FORJAR</button>
+                            </div>
+                            <div class="craft-item">
+                                <span>🍖 Cocinar (Cerca de Fuego)</span>
+                                <button onclick="craft('cook_meat')">COCINAR</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="close-btn" onclick="toggleInventory()">CERRAR</button>
+        </div>
+
+        <div id="settings-screen" class="hidden">
+            <h3>Ajustes</h3>
+            <div class="settings-group">
+                <label>Zoom de Cámara</label>
+                <input type="range" id="zoom-slider" min="0.5" max="2" step="0.1" value="1">
+                <span id="zoom-value">100%</span>
+            </div>
+            <div class="settings-group">
+                <button id="fullscreen-btn" onclick="toggleFullscreen()">📺 Pantalla Completa</button>
+            </div>
+            <button class="close-btn" onclick="toggleSettings()">Cerrar</button>
+        </div>
+    </div>
+    
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="mobile-controls">
+        <div id="joystick-container">
+            <div id="joystick-base">
+                <div id="joystick-stick"></div>
+            </div>
+        </div>
+        <div id="action-button">Recoger</div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
